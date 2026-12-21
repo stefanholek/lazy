@@ -58,7 +58,7 @@ jobs:
       - name: Run type checker
         run: python -m ty check --output-format github lazy
 
-  build:
+  test:
     needs: type-check
     runs-on: ubuntu-latest
 
