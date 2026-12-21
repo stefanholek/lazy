@@ -17,36 +17,20 @@ env:
 permissions: {}
 
 jobs:
-  build:
-    needs: type-check
+  verify:
     runs-on: ubuntu-latest
-
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15", pypy-3.12]
 
     steps:
       - name: Check out project
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v7
-        with:
-          python-version: ${{ matrix.python-version }}
-
-      - name: Install dependencies
-        run: python -m pip install -e .
-
-      - name: List installed packages
-        run: python -m pip list
-
-      - name: Run tests
-        run: python -m unittest discover
+      - name: Verify actions lockfile
+        uses: github/gh-actions-lock@verify/v0.5.1
 
   type-check:
+    needs: verify
     runs-on: ubuntu-latest
 
     strategy:
@@ -56,12 +40,12 @@ jobs:
 
     steps:
       - name: Check out project
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
 
@@ -73,4 +57,33 @@ jobs:
 
       - name: Run type checker
         run: python -m ty check --output-format github lazy
+
+  build:
+    needs: type-check
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15", pypy-3.12]
+
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: python -m pip install -e .
+
+      - name: List installed packages
+        run: python -m pip list
+
+      - name: Run tests
+        run: python -m unittest discover
 
